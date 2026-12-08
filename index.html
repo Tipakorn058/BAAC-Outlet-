@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BAAC OUTLET GET BOSS — 2.5D สาขาสะเดา</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- FLOATING TOP HUD -->
+    <header class="hud-bar">
+      <div class="hud-brand">
+        <div class="hud-avatar-ring" id="hud-boss-avatar" title="ผู้จัดการสาขาสะเดา"></div>
+        <div class="hud-title-group">
+          <div class="hud-title-row">
+            <span class="game-logo">BAAC OUTLET GET BOSS</span>
+            <span id="hud-day-badge" class="pill-badge day-pill">วันที่ 1</span>
+          </div>
+          <span class="game-subtitle">ธ.ก.ส. สาขาสะเดา • สนจ.สงขลา (2.5D Cozy Tycoon)</span>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-chip stat-money" id="hud-money-target">
+          <span class="stat-label">เงินทุน</span>
+          <span class="stat-value"><span id="hud-money">2,500</span> ฿</span>
+        </div>
+        <div class="stat-chip stat-rep">
+          <span class="stat-label">ชื่อเสียง</span>
+          <span class="stat-value"><span id="hud-rep">60</span>%</span>
+        </div>
+        <div class="stat-chip stat-green">
+          <span class="stat-label">Green</span>
+          <span class="stat-value" id="hud-green">10</span>
+        </div>
+        <div class="stat-chip stat-fever">
+          <span class="stat-label">Fever</span>
+          <div class="mini-bar"><div id="hud-fever-fill" class="mini-bar-fill"></div></div>
+          <span class="stat-value-sm" id="hud-fever-text">0%</span>
+        </div>
+        <div class="stat-chip stat-time">
+          <span class="stat-label">เวลา</span>
+          <span class="stat-value"><span id="hud-timer">60</span> วิ</span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button class="btn-3d btn-sm btn-gold active" id="btn-speed-1" onclick="Game.setSpeed(1)">1x</button>
+        <button class="btn-3d btn-sm btn-dark" id="btn-speed-2" onclick="Game.setSpeed(2)">2x</button>
+        <button class="btn-3d btn-sm btn-dark" id="btn-pause" onclick="Game.togglePause()">พัก</button>
+        <button class="btn-3d btn-sm btn-dark" id="btn-sound" onclick="Game.toggleSound()">เสียง: เปิด</button>
+        <button class="btn-3d btn-sm btn-teal" onclick="Game.openIntro()" title="ดูเนื้อเรื่องเปิดเกม">เนื้อเรื่อง</button>
+      </div>
+    </header>
+
+    <!-- BREAKING NEWS BAR (นางฟ้าโอ๋) -->
+    <div class="news-strip">
+      <div class="news-host">
+        <div class="news-avatar" id="news-angel-avatar"></div>
+        <span class="news-tag">นางฟ้าโอ๋</span>
+      </div>
+      <div class="news-ticker-wrap">
+        <span id="news-text">ยินดีต้อนรับ Boss สู่ ธ.ก.ส. สาขาสะเดา! คลิกที่แปลงฟาร์ม เคาน์เตอร์ และร้าน Outlet เพื่อเริ่มบริหารงานได้เลย!</span>
+      </div>
+      <div class="weather-pill" id="weather-pill">
+        <span id="weather-icon">☀</span>
+        <span id="weather-label">อากาศแจ่มใส</span>
+      </div>
+    </div>
+
+    <!-- MOBILE ZONE PAN TABS -->
+    <nav class="mobile-zone-nav" aria-label="สลับโซนเกม">
+      <button class="zone-tab active" data-zone="0" onclick="Game.panToZone(0)">
+        ฟาร์มเครือข่าย <span class="tab-dot hidden" id="dot-farm"></span>
+      </button>
+      <button class="zone-tab" data-zone="1" onclick="Game.panToZone(1)">
+        เคาน์เตอร์ ธ.ก.ส. <span class="tab-dot hidden" id="dot-bank"></span>
+      </button>
+      <button class="zone-tab" data-zone="2" onclick="Game.panToZone(2)">
+        BAAC OUTLET <span class="tab-dot hidden" id="dot-outlet"></span>
+      </button>
+    </nav>
+
+    <!-- UNIFIED 2.5D WORLD STAGE -->
+    <main class="stage-viewport" id="stage-viewport">
+      <div class="world-stage" id="world-stage" data-active-zone="0">
+        <!-- Sky / Ground Base -->
+        <div class="world-sky"></div>
+        <div class="world-ground">
+          <div class="walkway-path"></div>
+        </div>
+
+        <!-- Storm Weather Overlay -->
+        <div class="storm-overlay hidden" id="storm-overlay">
+          <div class="rain-layer"></div>
+        </div>
+
+        <!-- Fever Aura Overlay -->
+        <div class="fever-banner hidden" id="fever-banner">
+          FEVER MODE x2! สปีดไว + กำไรคูณสอง!
+        </div>
+
+        <!-- ================= ZONE 1: FARM (LEFT) ================= -->
+        <section class="zone-panel zone-farm" id="zone-farm">
+          <div class="zone-scene-bg" id="bg-farm-layer"></div>
+          <div class="zone-header-plate plate-green">
+            <span class="plate-title">ฟาร์มเครือข่ายเกษตรกร</span>
+            <span class="plate-sub" id="farm-trust-pill">เจ๊แหม่ม • Trust Lv.1</span>
+          </div>
+
+          <!-- Farmer Partner Selector Pills -->
+          <div class="farmer-tabs" id="farmer-tabs"></div>
+
+          <!-- 2.5D Diorama Farm Area -->
+          <div class="diorama-floor farm-diorama">
+            <div class="farm-pond" aria-hidden="true">
+              <div class="duck-anim duck-1"></div>
+              <div class="duck-anim duck-2"></div>
+            </div>
+            <div class="mini-tractor" id="mini-tractor" aria-hidden="true"></div>
+
+            <!-- 2.5D Raised Wooden Plot -->
+            <div class="plot-wrapper" id="farm-plot-hitbox" onclick="Game.handleFarmClick()">
+              <div class="shield-dome hidden" id="farm-shield-dome"></div>
+              <div class="plot-badge-row">
+                <span class="float-tag tag-gap hidden" id="tag-gap">GAP 100%</span>
+                <span class="float-tag tag-ins hidden" id="tag-ins">ประกันภัย ธ.ก.ส.</span>
+              </div>
+              <div class="raised-plot-25d" id="raised-plot">
+                <div class="plot-top-face">
+                  <div class="crop-grid" id="crop-grid"></div>
+                </div>
+                <div class="plot-front-wall"></div>
+              </div>
+              <div class="plot-progress-hud hidden" id="farm-progress-wrap">
+                <div class="plot-progress-fill" id="farm-progress-bar"></div>
+              </div>
+              <div class="plot-action-hint" id="farm-hint">คลิกปลูกข้าว (50 ฿)</div>
+            </div>
+
+            <!-- Farmer Chibi Standing Beside Plot -->
+            <div class="actor-slot farmer-actor" id="farmer-sprite-slot" onclick="Game.handleFarmClick()"></div>
+          </div>
+
+          <!-- Farm Action Buttons -->
+          <div class="zone-controls">
+            <button class="btn-3d btn-sky" id="btn-insurance" onclick="Game.buyInsurance()">
+              ประกันพืชผล (50 ฿)
+            </button>
+            <button class="btn-3d btn-teal" id="btn-zerowaste" onclick="Game.useZeroWaste()">
+              ปุ๋ย Zero-Waste (ฟรี)
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= ZONE 2: BANK COUNTER (CENTER) ================= -->
+        <section class="zone-panel zone-bank" id="zone-bank">
+          <div class="zone-scene-bg" id="bg-bank-layer"></div>
+          <div class="zone-header-plate plate-emerald">
+            <span class="plate-title">เคาน์เตอร์ ธ.ก.ส. สาขาสะเดา</span>
+            <span class="plate-sub" id="bank-queue-pill">คิวรอ: 0/6</span>
+          </div>
+
+          <!-- 2.5D Eco Visual Upgrades on Bank -->
+          <div class="eco-slot eco-solar-slot hidden" id="prop-solar" title="แผงโซลาร์เซลล์ลดต้นทุน 15%"></div>
+          <div class="eco-slot eco-garden-slot hidden" id="prop-garden" title="สวนหย่อมสีเขียวน้องหอมจัง"></div>
+          <div class="eco-slot eco-ev-slot hidden" id="prop-ev" title="จุดชาร์จ EV เพิ่มโอกาส VIP"></div>
+
+          <!-- 2.5D Angled Bank Interior -->
+          <div class="diorama-floor bank-diorama">
+            <div class="bank-back-wall">
+              <div class="baac-wall-emblem">
+                <span class="emblem-code">ธ.ก.ส.</span>
+                <span class="emblem-branch">สาขาสะเดา</span>
+              </div>
+            </div>
+
+            <!-- Tellers Behind Counter -->
+            <div class="tellers-row">
+              <div class="actor-slot teller-slot" id="jamsai-slot"></div>
+              <div class="actor-slot teller-slot" id="yimyaem-slot"></div>
+            </div>
+
+            <!-- 2.5D Raised Counter Desk -->
+            <div class="bank-counter-25d">
+              <div class="counter-top">
+                <span class="teller-nameplate">พี่แจ่มใส</span>
+                <span class="teller-nameplate">พี่ยิ้มแย้ม</span>
+              </div>
+              <div class="counter-front">
+                <span class="auto-staff-badge hidden" id="auto-staff-badge">AUTO-SERVE ACTIVE</span>
+              </div>
+            </div>
+
+            <!-- Floor Queuing Area & Nong Gray -->
+            <div class="bank-floor-area" id="bank-floor-area">
+              <div class="actor-slot pet-slot" id="nonggray-slot" onclick="Game.petNongGray()" title="คลิกลูบหัวน้องเกรย์"></div>
+            </div>
+          </div>
+
+          <div class="zone-controls">
+            <button class="btn-3d btn-green btn-wide" id="btn-serve-bank" onclick="Game.serveFrontCustomer()">
+              บริการการเงิน & ป้ายยา (+60 ฿)
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= ZONE 3: BAAC OUTLET (RIGHT) ================= -->
+        <section class="zone-panel zone-outlet" id="zone-outlet">
+          <div class="zone-scene-bg" id="bg-outlet-layer"></div>
+          <div class="zone-header-plate plate-gold">
+            <span class="plate-title">ร้าน BAAC OUTLET</span>
+            <span class="plate-sub" id="outlet-stock-pill">สต็อก: 5/12 ชิ้น</span>
+          </div>
+
+          <!-- Striped Awning -->
+          <div class="outlet-awning"></div>
+
+          <div class="diorama-floor outlet-diorama">
+            <!-- 2.5D Wooden Display Shelves -->
+            <div class="outlet-shelf-25d">
+              <div class="shelf-header-tag">ของดีชุมชน • A-Product</div>
+              <div class="shelf-rows" id="shelf-items-grid"></div>
+              <div class="shelf-base-wall"></div>
+            </div>
+
+            <!-- Nong Hom-Jang Mascot + Checkout Counter -->
+            <div class="outlet-mascot-area">
+              <div class="actor-slot mascot-slot" id="homjung-slot" onclick="Game.sellFrontOutlet()"></div>
+              <div class="outlet-checkout-25d">
+                <div class="checkout-top">QR น้องหอมจัง</div>
+                <div class="checkout-front">
+                  <span id="flash-badge" class="hidden flash-pill">นาทีทอง x1.5</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Waiting Outlet Shoppers Floor -->
+            <div class="outlet-floor-area" id="outlet-floor-area"></div>
+          </div>
+
+          <div class="zone-controls">
+            <button class="btn-3d btn-blue" onclick="Game.restockEmergency()">
+              สั่งสต็อกด่วน (<span id="restock-cost-label">100</span> ฿)
+            </button>
+            <button class="btn-3d btn-rose" id="btn-flash-sale" onclick="Game.startFlashSale()">
+              นาทีทอง x1.5 (80 ฿)
+            </button>
+          </div>
+        </section>
+
+        <!-- UNIFIED WALKING & Y-SORTED ACTORS LAYER -->
+        <div class="actors-layer" id="actors-layer"></div>
+
+        <!-- PARTICLES & FLOATING TEXT LAYER -->
+        <div class="fx-layer" id="fx-layer"></div>
+      </div>
+    </main>
+
+    <!-- BOTTOM INFO FOOTER -->
+    <footer class="bottom-bar">
+      <div class="bottom-left">
+        <span>ยอดขายวันนี้: <strong id="hud-daily-sales">0</strong> ฿</span>
+        <span class="sep">|</span>
+        <span>เป้าหมุนวงล้อ Lucky Draw: <strong>500 ฿</strong></span>
+      </div>
+      <div class="bottom-right">
+        <button class="link-btn" onclick="Game.openAProductModal()">คลัง A-Product</button>
+        <span class="sep">|</span>
+        <button class="link-btn link-danger" onclick="Game.resetSave()">รีเซ็ตเซฟ</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= VISUAL NOVEL INTRO MODAL ================= -->
+  <div class="modal-backdrop hidden" id="vn-modal">
+    <div class="vn-box">
+      <div class="vn-stage">
+        <div class="vn-portrait" id="vn-portrait"></div>
+        <div class="vn-speaker-badge" id="vn-speaker">ผู้การกะทิ</div>
+      </div>
+      <div class="vn-dialogue-card">
+        <p class="vn-text" id="vn-text"></p>
+        <div class="vn-actions">
+          <button class="btn-3d btn-dark btn-sm" onclick="Game.closeIntro()">ข้ามเนื้อเรื่อง</button>
+          <button class="btn-3d btn-gold" id="vn-next-btn" onclick="Game.nextIntroSlide()">ถัดไป ▸</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= END OF DAY & UPGRADE SHOP MODAL ================= -->
+  <div class="modal-backdrop hidden" id="eod-modal">
+    <div class="eod-card">
+      <div class="eod-header">
+        <div class="eod-title-wrap">
+          <h2 id="eod-title">สรุปผลงานวันที่ 1</h2>
+          <p id="eod-subtitle">สาขาสะเดาปิดงบประจำวันเรียบร้อย!</p>
+        </div>
+        <div class="eod-stats-row">
+          <div class="eod-pill">ยอดขายวันนี้: <strong id="eod-sales">0</strong> ฿</div>
+          <div class="eod-pill">เงินทุน: <strong id="eod-money">0</strong> ฿</div>
+          <div class="eod-pill">Green: <strong id="eod-green">0</strong></div>
+        </div>
+      </div>
+
+      <!-- Lucky Draw Wheel Section -->
+      <div class="lucky-section" id="lucky-section">
+        <div class="lucky-left">
+          <div class="wheel-wrap">
+            <div class="wheel-pointer">▼</div>
+            <div class="lucky-wheel" id="lucky-wheel"></div>
+          </div>
+        </div>
+        <div class="lucky-right">
+          <h3>วงล้อ Lucky Draw ประจำวัน</h3>
+          <p id="lucky-status-text">ทำยอดขายถึง 500 ฿ เพื่อรับสิทธิ์หมุนฟรี 1 ครั้ง!</p>
+          <button class="btn-3d btn-gold" id="btn-spin-wheel" onclick="Game.spinLuckyWheel()">หมุนวงล้อฟรี!</button>
+        </div>
+      </div>
+
+      <!-- Shop Tabs -->
+      <div class="shop-tabs">
+        <button class="shop-tab active" data-tab="cash" onclick="Game.switchShopTab('cash')">อัปเกรดสาขา (เงินทุน)</button>
+        <button class="shop-tab" data-tab="green" onclick="Game.switchShopTab('green')">ร้านแลกแต้ม Green (ฉาก 2.5D)</button>
+        <button class="shop-tab" data-tab="aproduct" onclick="Game.switchShopTab('aproduct')">สินค้าว๊าว A-Product</button>
+      </div>
+
+      <div class="shop-grid" id="shop-grid"></div>
+
+      <div class="eod-footer">
+        <button class="btn-3d btn-green btn-lg" onclick="Game.startNextDay()">
+          เปิดทำการวันถัดไป (วันที่ <span id="eod-next-day">2</span>) ▸
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= A-PRODUCT CATALOG MODAL ================= -->
+  <div class="modal-backdrop hidden" id="catalog-modal">
+    <div class="catalog-card">
+      <div class="catalog-header">
+        <h3>คลังสินค้าว๊าว A-Product & ไอเทมลับเจ๊กุ้ง</h3>
+        <button class="btn-3d btn-sm btn-dark" onclick="Game.closeAProductModal()">ปิด</button>
+      </div>
+      <div class="catalog-grid" id="catalog-grid"></div>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/sprites.js"></script>
+  <script src="./js/game.js"></script>
+</body>
+</html>
